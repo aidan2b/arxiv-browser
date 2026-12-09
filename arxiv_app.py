@@ -73,10 +73,19 @@ category = st.selectbox(
 max_results = st.slider("Max papers", 1, 100, 20)
 
 if st.button("Fetch Papers"):
-    papers = fetch_papers(category["Code"], max_results)
+    st.session_state["papers"] = fetch_papers(category["Code"], max_results)
+    st.session_state["papers_label"] = (
+        f"{category['Name']} ({category['Code']})"
+    )
+    # Drop stale PDF bytes from a previous fetch
+    for k in [k for k in st.session_state if k.startswith("pdf_")]:
+        del st.session_state[k]
+
+papers = st.session_state.get("papers")
+if papers:
     st.write(
-        f"Showing {len(papers)} papers from **{category['Name']}** "
-        f"({category['Code']}), newest first."
+        f"Showing {len(papers)} papers from **{st.session_state['papers_label']}**, "
+        "newest first."
     )
 
     for i, p in enumerate(papers):
