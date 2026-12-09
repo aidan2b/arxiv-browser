@@ -1,34 +1,41 @@
 # ArXiv Paper Browser
-This code provides a simple user interface for browsing and fetching papers from the ArXiv repository. It uses the Streamlit library for creating the user interface and various other libraries for data retrieval and processing.
 
-### Dependencies
-- **dotenv**: Used to load environment variables from a .env file.
-- **streamlit**: Used for creating the user interface.
-- **arxiv**: A Python wrapper for the ArXiv API.
-- **pandas**: Used for data manipulation and analysis.
-- **re**: Used for regular expression matching.
-- **requests**: Used for making HTTP requests to retrieve data.
-- **bs4 (Beautiful Soup)**: Used for parsing HTML content.
-- **json**: Used for working with JSON data.
-- **os**: Used for interacting with the operating system.
+A simple Streamlit UI for browsing recent papers from arXiv by category.
 
-### Setup
-Before running the code, make sure to install the required dependencies. You can install them using pip:
+- Pick a category from arXiv's official taxonomy (scraped live from
+  [arxiv.org/category_taxonomy](https://arxiv.org/category_taxonomy)).
+- Fetches the N most recent submissions via the arXiv API (sorted by
+  submission date).
+- Each paper shows title (linking to the abstract page), authors, categories,
+  an expandable abstract, and a two-step PDF download (bytes are only fetched
+  when you click **Get PDF**, then **Save PDF**).
 
-`pip install python-dotenv streamlit arxiv pandas requests beautifulsoup4`
+## Dependencies
 
-You also need to have a .env file in the same directory as the script, containing any necessary environment variables.
+- Python 3.10+
+- `streamlit` — UI
+- `arxiv` (v4.x) — arXiv API client
+- `requests` + `beautifulsoup4` — taxonomy scraping
 
-### Usage
-1. Import the required libraries and load the environment variables from the .env file.
-2. Create an instance of the OpenAIEmbeddings class.
-3. Retrieve the category taxonomy from the ArXiv website.
-4. Parse the HTML content to extract the category code and name pairings.
-5. Define a function fetch_data to fetch ArXiv data for a specific category.
-6. Create a Streamlit user interface with a dropdown menu for selecting a category.
-7. When the user clicks the "Fetch Papers" button, fetch the papers for the selected category using the fetch_data function.
-8. Display the fetched papers in the user interface, including their title, authors, categories, summary, and a download button for the PDF.
+## Setup
 
-Please note that this code assumes you have an OpenAI API key and have set it up properly in your environment. You may need to modify the .env to provide your own API key or authentication method if necessary.
+```bash
+uv venv   # or: python -m venv .venv
+uv pip install streamlit arxiv requests beautifulsoup4
+```
 
-Feel free to explore and customize the code to suit your needs. Happy browsing!
+## Usage
+
+```bash
+.venv/bin/streamlit run arxiv_app.py
+```
+
+Then open http://localhost:8501.
+
+## Notes
+
+- No API keys required — everything runs against public arXiv endpoints.
+- Results are cached for the session (categories: 24h TTL, papers: 1h TTL)
+  so reruns don't hammer the arXiv API.
+- Earlier versions of this app depended on langchain/OpenAI embeddings and a
+  `.env` file; that code was unused and has been removed.
