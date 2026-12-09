@@ -1,7 +1,5 @@
 """ArXiv Paper Browser — Streamlit UI for fetching recent papers by category."""
 
-import re
-
 import arxiv
 import requests
 import streamlit as st
@@ -51,17 +49,6 @@ def fetch_papers(category_code: str, max_results: int):
     return papers
 
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def fetch_pdf_bytes(url: str) -> bytes:
-    resp = requests.get(url, timeout=60, headers=HEADERS)
-    resp.raise_for_status()
-    return resp.content
-
-
-def safe_filename(title: str) -> str:
-    return re.sub(r"[^\w \-().]", "_", title)[:120].strip() + ".pdf"
-
-
 st.title("ArXiv Paper Browser")
 
 categories = get_categories()
@@ -96,17 +83,6 @@ if papers:
             with st.expander("Read summary"):
                 st.write(p["summary"])
 
-            # Lazy PDF download: fetch bytes only when asked for, so a page
-            # render never pulls N PDFs into memory.
-            if st.button("Get PDF", key=f"get_{i}"):
-                try:
-                    st.session_state[f"pdf_{i}"] = fetch_pdf_bytes(p["pdf_url"])
-                except requests.RequestException as e:
-                    st.error(f"PDF download failed: {e}")
-            if f"pdf_{i}" in st.session_state:
-                st.download_button(
-                    "Save PDF",
-                    st.session_state[f"pdf_{i}"],
-                    file_name=safe_filename(p["title"]),
-                    key=f"save_{i}",
-                )
+            # One click: open the PDF in the browser's built-in viewer
+            # (arXiv serves inline; save via the viewer's toolbar).
+            st.link_button("Get PDF", p["pdf_url"], key=f"pdf_{i}")
